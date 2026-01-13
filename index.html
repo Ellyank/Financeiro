@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Duda Finance 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --azul:#0a1f44;
+ --rosa:#fdecef;
+ --verde:#e7f7ef;
+ --vermelho:#fdeaea;
+ --roxo:#6c3cff;
+ --roxo-claro:#e3d9ff;
+ --cinza-pago:#999;
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Poppins;
+ background:var(--rosa);
+ color:var(--azul);
+ padding-bottom:140px;
+}
+
+h1{text-align:center;margin:20px 0;}
+
+.saldo{
+ background:#fff;
+ margin:20px;
+ padding:20px;
+ border-radius:18px;
+ display:flex;
+ justify-content:space-between;
+ font-size:22px;
+ font-weight:600;
+}
+
+.section{
+ background:#fff;
+ margin:15px 20px;
+ padding:15px;
+ border-radius:18px;
+}
+
+.header{
+ font-weight:600;
+ cursor:pointer;
+}
+
+.content{
+ max-height:0;
+ overflow:hidden;
+ opacity:0;
+ transition:.4s ease;
+}
+
+.content.open{
+ max-height:1200px;
+ opacity:1;
+ margin-top:10px;
+}
+
+.item{
+ padding:12px;
+ border-radius:12px;
+ margin-bottom:8px;
+ display:flex;
+ justify-content:space-between;
+}
+
+.entrada{background:var(--verde)}
+.saida{background:var(--vermelho)}
+.invest{background:#fff6e0}
+
+.credito{
+ background:#f6f7ff;
+ padding:12px;
+ border-radius:14px;
+ margin-bottom:10px;
+}
+
+.credito strong{
+ display:block;
+ margin-bottom:8px;
+}
+
+.parcelas{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+}
+
+.parcela-btn{
+ border:none;
+ padding:6px 10px;
+ border-radius:999px;
+ background:#fff;
+ font-size:13px;
+ cursor:pointer;
+ box-shadow:0 2px 4px rgba(0,0,0,.1);
+ transition:.2s;
+}
+
+.parcela-btn.paga{
+ background:var(--roxo-claro);
+ color:var(--cinza-pago);
+ text-decoration:line-through;
+}
+
+.parcela-btn:active{
+ transform:scale(.96);
+}
+
+.fab-container{
+ position:fixed;
+ bottom:25px;
+ right:20px;
+ z-index:999;
+}
+
+.fab-main{
+ width:64px;
+ height:64px;
+ border-radius:50%;
+ background:var(--roxo);
+ color:#fff;
+ font-size:32px;
+ border:none;
+}
+
+.fab-menu{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+ margin-bottom:10px;
+ opacity:0;
+ pointer-events:none;
+ transform:translateY(15px);
+ transition:.3s;
+}
+
+.fab-menu.show{
+ opacity:1;
+ pointer-events:auto;
+ transform:translateY(0);
+}
+
+.fab-menu button{
+ background:#fff;
+ border:none;
+ padding:10px;
+ border-radius:14px;
+}
+
+.modal{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.4);
+ display:none;
+ justify-content:center;
+ align-items:center;
+}
+
+.modalBox{
+ background:#fff;
+ padding:20px;
+ border-radius:16px;
+ width:90%;
+ max-width:400px;
+}
+
+input{
+ width:100%;
+ padding:10px;
+ margin-top:8px;
+ border-radius:10px;
+ border:1px solid #ccc;
+}
+
+.modalBox button{
+ margin-top:12px;
+ width:100%;
+ padding:12px;
+ border:none;
+ border-radius:12px;
+ background:var(--roxo);
+ color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Finanças da Duda 💖</h1>
+
+<div class="saldo">
+ <span>Saldo</span>
+ <span id="saldo">R$ 0,00</span>
+</div>
+
+<div class="section">
+ <div class="header" onclick="toggle('entradas')">💰 Entradas</div>
+ <div class="content" id="entradas"></div>
+</div>
+
+<div class="section">
+ <div class="header" onclick="toggle('saidas')">💸 Saídas</div>
+ <div class="content" id="saidas"></div>
+</div>
+
+<div class="section">
+ <div class="header" onclick="toggle('creditos')">💳 Créditos</div>
+ <div class="content" id="creditos"></div>
+</div>
+
+<div class="section">
+ <div class="header" onclick="toggle('investimentos')">📈 Investimentos</div>
+ <div class="content" id="investimentos"></div>
+</div>
+
+<div class="section">
+ <div class="header">🐷 Poupança</div>
+ <div>Total: <span id="poupanca">R$ 0,00</span></div>
+</div>
+
+<div class="fab-container">
+ <div class="fab-menu" id="fabMenu">
+  <button onclick="abrir('entrada')">💰 Receita</button>
+  <button onclick="abrir('saida')">💸 Despesa</button>
+  <button onclick="abrir('credito')">💳 Crédito</button>
+  <button onclick="abrir('invest')">📈 Investimento</button>
+  <button onclick="abrir('poupanca')">🐷 Poupança</button>
+ </div>
+ <button class="fab-main" onclick="fabMenu.classList.toggle('show')">+</button>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modalBox">
+  <h3 id="titulo"></h3>
+  <input id="nome" placeholder="Descrição / Loja">
+  <input id="valor" type="number" placeholder="Valor">
+  <input id="parcelas" type="number" placeholder="Parcelas" style="display:none">
+  <input id="juros" type="number" placeholder="% mensal" style="display:none">
+  <button onclick="salvar()">Salvar</button>
+ </div>
+</div>
+
+<script>
+// ====== LOCAL STORAGE ======
+const STORAGE_KEY = 'duda-finance';
+
+function salvarStorage(){
+ const dados = {
+  saldo,
+  poupanca,
+  entradas: document.getElementById('entradas').innerHTML,
+  saidas: document.getElementById('saidas').innerHTML,
+  creditos: document.getElementById('creditos').innerHTML,
+  investimentos: document.getElementById('investimentos').innerHTML
+ };
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+}
+
+function carregarStorage(){
+ const dados = JSON.parse(localStorage.getItem(STORAGE_KEY));
+ if(!dados) return;
+
+ saldo = dados.saldo || 0;
+ poupanca = dados.poupanca || 0;
+
+ document.getElementById('entradas').innerHTML = dados.entradas || '';
+ document.getElementById('saidas').innerHTML = dados.saidas || '';
+ document.getElementById('creditos').innerHTML = dados.creditos || '';
+ document.getElementById('investimentos').innerHTML = dados.investimentos || '';
+
+ document.getElementById('saldo').innerText = formatar(saldo);
+ document.getElementById('poupanca').innerText = formatar(poupanca);
+}
+
+// ====== FUNÇÕES GERAIS ======
+let tipoAtual = '';
+const entradas = document.getElementById('entradas');
+const saidas = document.getElementById('saidas');
+const creditos = document.getElementById('creditos');
+const investimentos = document.getElementById('investimentos');
+const poupancaEl = document.getElementById('poupanca');
+const modal = document.getElementById('modal');
+const fabMenu = document.getElementById('fabMenu');
+const nome = document.getElementById('nome');
+const valor = document.getElementById('valor');
+const parcelas = document.getElementById('parcelas');
+const juros = document.getElementById('juros');
+
+let saldo = 0;
+let poupanca = 0;
+
+function formatar(v){
+ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+
+function toggle(id){
+ document.getElementById(id).classList.toggle('open');
+}
+
+function abrir(tipo){
+ tipoAtual = tipo;
+ modal.style.display = 'flex';
+ fabMenu.classList.remove('show');
+
+ parcelas.style.display = tipo === 'credito' ? 'block' : 'none';
+ juros.style.display = tipo === 'invest' ? 'block' : 'none';
+
+ nome.value = valor.value = parcelas.value = juros.value = '';
+
+ titulo.innerText = {
+  entrada:'Adicionar Receita',
+  saida:'Adicionar Despesa',
+  credito:'Adicionar Crédito',
+  invest:'Adicionar Investimento',
+  poupanca:'Adicionar Poupança'
+ }[tipo];
+}
+
+// ====== FUNÇÃO CRÉDITO ======
+function pagarParcela(btn, valor){
+ if(btn.classList.contains('paga')) return; // não desconta de novo
+ saldo -= valor;
+ btn.classList.add('paga');
+
+ // se todas as parcelas estiverem pagas, remove a loja
+ const containerParcelas = btn.parentElement;
+ const todasPagas = Array.from(containerParcelas.children).every(b=>b.classList.contains('paga'));
+ if(todasPagas){
+  containerParcelas.parentElement.remove();
+ }
+
+ document.getElementById('saldo').innerText = formatar(saldo);
+ salvarStorage();
+}
+
+// ====== FUNÇÃO SALVAR ======
+function salvar(){
+ const nomeV = nome.value;
+ const valorV = Number(valor.value);
+ if(!nomeV || !valorV) return;
+
+ if(tipoAtual==='entrada'){
+  saldo += valorV;
+  entradas.innerHTML += `<div class="item entrada"><span>${nomeV}</span><span>${formatar(valorV)}</span></div>`;
+ }
+
+ if(tipoAtual==='saida'){
+  saldo -= valorV;
+  saidas.innerHTML += `<div class="item saida"><span>${nomeV}</span><span>${formatar(valorV)}</span></div>`;
+ }
+
+ if(tipoAtual==='credito'){
+  const qtd = Number(parcelas.value);
+  const valorParcela = valorV / qtd;
+  let data = new Date();
+
+  let html = `<div class="credito"><strong>${nomeV}</strong><div class="parcelas">`;
+  for(let i=0;i<qtd;i++){
+   const mes = data.toLocaleString('pt-BR',{month:'short'}).toUpperCase();
+   html += `<button class="parcela-btn" onclick="pagarParcela(this,${valorParcela})">
+    ${mes} – ${formatar(valorParcela)}
+   </button>`;
+   data.setMonth(data.getMonth()+1);
+  }
+  html += `</div></div>`;
+  creditos.innerHTML += html;
+ }
+
+ if(tipoAtual==='invest'){
+  saldo -= valorV;
+  investimentos.innerHTML += `<div class="item invest"><span>${nomeV}</span><span>${juros.value}% a.m.</span></div>`;
+ }
+
+ if(tipoAtual==='poupanca'){
+  saldo -= valorV;
+  poupanca += valorV;
+ }
+
+ document.getElementById('saldo').innerText = formatar(saldo);
+ document.getElementById('poupanca').innerText = formatar(poupanca);
+ salvarStorage();
+ modal.style.display='none';
+}
+
+// ====== CARREGAR DADOS AO ABRIR ======
+carregarStorage();
+</script>
+
+</body>
+</html>
